@@ -47,18 +47,19 @@ pipeline {
             }
         }
 
-        stage('SonarQube Analysis') {
-            steps {
-                dir('backend') {
-                    withSonarQubeEnv('SonarQube-DevOps') {
-                        sh '''
-                            mvn sonar:sonar \
-                              -Dsonar.projectKey=devops-appgestiondesprojets
-                        '''
-                    }
-                }
+       
+stage('SonarQube Analysis') {
+    steps {
+        dir('backend') {
+            withSonarQubeEnv('SonarQube-DevOps') {
+                sh '''
+                    mvn org.sonarsource.scanner.maven:sonar-maven-plugin:5.5.0.6356:sonar \
+                      -Dsonar.projectKey=devops-appgestiondesprojets
+                '''
             }
         }
+    }
+}
 
         stage('Quality Gate') {
             steps {
