@@ -47,19 +47,25 @@ pipeline {
             }
         }
 
-       
-stage('SonarQube Analysis') {
-    steps {
-        dir('backend') {
-            withSonarQubeEnv('SonarQube-DevOps') {
-                sh '''
-                    mvn org.sonarsource.scanner.maven:sonar-maven-plugin:5.5.0.6356:sonar \
-                      -Dsonar.projectKey=devops-appgestiondesprojets
-                '''
+        stage('SonarQube Analysis') {
+            steps {
+                dir('backend') {
+                    withSonarQubeEnv('SonarQube-DevOps') {
+                        withCredentials([
+                            string(
+                                credentialsId: 'sonarqube-token',
+                                variable: 'SONAR_TOKEN'
+                            )
+                        ]) {
+                            sh '''
+                                mvn org.sonarsource.scanner.maven:sonar-maven-plugin:5.5.0.6356:sonar \
+                                  -Dsonar.projectKey=devops-appgestiondesprojets
+                            '''
+                        }
+                    }
+                }
             }
         }
-    }
-}
 
         stage('Quality Gate') {
             steps {
@@ -77,8 +83,10 @@ stage('SonarQube Analysis') {
             }
             post {
                 success {
-                    archiveArtifacts artifacts: 'backend/target/*.jar',
-                                     fingerprint: true
+                    archiveArtifacts(
+                        artifacts: 'backend/target/*.jar',
+                        fingerprint: true
+                    )
                 }
             }
         }
@@ -102,6 +110,7 @@ stage('SonarQube Analysis') {
                 ]) {
                     sh '''
                         set -eu
+
                         export DOCKER_CONFIG="$(mktemp -d)"
                         trap 'rm -rf "$DOCKER_CONFIG"' EXIT
 
@@ -118,11 +127,11 @@ stage('SonarQube Analysis') {
 
     post {
         success {
-            echo 'Pipeline reussie : SonarQube, Quality Gate et Docker Hub.'
+            echo 'Pipeline reussie : Maven, SonarQube, Quality Gate et Docker Hub.'
         }
+
         failure {
             echo 'Pipeline echouee : verifier les logs Jenkins.'
         }
     }
 }
-
