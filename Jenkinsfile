@@ -47,6 +47,27 @@ pipeline {
             }
         }
 
+        stage('SonarQube Analysis') {
+            steps {
+                dir('backend') {
+                    withSonarQubeEnv('SonarQube-DevOps') {
+                        sh '''
+                            mvn sonar:sonar \
+                              -Dsonar.projectKey=devops-appgestiondesprojets
+                        '''
+                    }
+                }
+            }
+        }
+
+        stage('Quality Gate') {
+            steps {
+                timeout(time: 10, unit: 'MINUTES') {
+                    waitForQualityGate abortPipeline: true
+                }
+            }
+        }
+
         stage('Package') {
             steps {
                 dir('backend') {
@@ -96,10 +117,11 @@ pipeline {
 
     post {
         success {
-            echo 'Pipeline reussie : image Docker publiee sur Docker Hub.'
+            echo 'Pipeline reussie : SonarQube, Quality Gate et Docker Hub.'
         }
         failure {
-            echo 'La pipeline a echoue.'
+            echo 'Pipeline echouee : verifier les logs Jenkins.'
         }
     }
 }
+
