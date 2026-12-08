@@ -1,3 +1,4 @@
+
 package tn.esprit.backend.controller;
 
 import lombok.AllArgsConstructor;
@@ -37,6 +38,11 @@ public class EntrepriseController {
 
     @GetMapping("/all")
     public List<Entreprise> getAllEntreprises() {
+
+        // Bug volontaire - Bonus Atelier 6
+        String test = null;
+        System.out.println(test.length());
+
         return entrepriseService.getAllEntreprises();
     }
 }
