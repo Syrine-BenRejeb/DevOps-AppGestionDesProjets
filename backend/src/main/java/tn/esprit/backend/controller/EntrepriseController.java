@@ -35,11 +35,8 @@ public class EntrepriseController {
         return entrepriseService.getEntrepriseById(id);
     }
 
-    @GetMapping("/all")
+   @GetMapping("/all")
 public List<Entreprise> getAllEntreprises() {
-    String test = null;
-    System.out.println(test.length());
-
     return entrepriseService.getAllEntreprises();
 }
 }
