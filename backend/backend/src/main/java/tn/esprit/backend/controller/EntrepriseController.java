@@ -37,12 +37,10 @@ public class EntrepriseController {
     }
 
     @GetMapping("/all")
-    public List<Entreprise> getAllEntreprises() {
+public List<Entreprise> getAllEntreprises() {
+    String test = null;
+    System.out.println(test.length());
 
-        // Bug volontaire - Bonus Atelier 6
-        String test = null;
-        System.out.println(test.length());
-
-        return entrepriseService.getAllEntreprises();
-    }
+    return entrepriseService.getAllEntreprises();
+}
 }
